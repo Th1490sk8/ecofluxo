@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoFluxo - Usuários</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<header class="topo" id="menu"></header>
+
+<main>
+  <div class="topo-lista">
+    <div>
+      <h1 class="titulo">Usuários</h1>
+      <p class="sub">Gestão de operadores e administradores (somente administrador). Quem já registrou medições não pode ser excluído: desative o acesso.</p>
+    </div>
+    <button class="btn" type="button" id="btn-novo">+ Novo usuário</button>
+  </div>
+
+  <div class="barra">
+    <div>
+      <label for="f-busca">Buscar (nome ou e-mail)</label>
+      <input id="f-busca" type="search" maxlength="60" placeholder="Digite para buscar">
+    </div>
+    <div>
+      <label for="f-perfil">Perfil</label>
+      <select id="f-perfil">
+        <option value="">Todos</option>
+        <option value="admin">Administrador</option>
+        <option value="operador">Operador</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="tabela-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="ordenavel" data-campo="nome">Nome<span class="seta"></span></th>
+          <th class="ordenavel" data-campo="email">E-mail<span class="seta"></span></th>
+          <th class="ordenavel" data-campo="perfil">Perfil<span class="seta"></span></th>
+          <th class="ordenavel" data-campo="ativo">Situação<span class="seta"></span></th>
+          <th class="ordenavel" data-campo="criadoEm">Cadastro<span class="seta"></span></th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="corpo"></tbody>
+    </table>
+  </div>
+</main>
+
+<dialog id="dlg-usuario" aria-label="Usuário">
+  <form id="form-usuario" novalidate>
+    <h2 id="titulo-form">Novo usuário</h2>
+    <div class="aviso-form" hidden></div>
+    <div class="campo">
+      <label for="u-nome">Nome completo *</label>
+      <input id="u-nome" name="nome" maxlength="80" autocomplete="off">
+      <small class="erro-campo" data-erro="nome"></small>
+    </div>
+    <div class="campo">
+      <label for="u-email">E-mail *</label>
+      <input id="u-email" name="email" type="email" maxlength="120" autocomplete="off">
+      <small class="erro-campo" data-erro="email"></small>
+    </div>
+    <div class="linha-campos">
+      <div class="campo">
+        <label for="u-perfil">Perfil</label>
+        <select id="u-perfil" name="perfil">
+          <option value="operador">Operador</option>
+          <option value="admin">Administrador</option>
+        </select>
+        <small class="erro-campo" data-erro="perfil"></small>
+      </div>
+      <div class="campo">
+        <label for="u-senha" id="rotulo-senha">Senha *</label>
+        <input id="u-senha" name="senha" type="password" maxlength="72" autocomplete="new-password">
+        <small class="dica" id="dica-senha">Mínimo de 8 caracteres, com letras e números.</small>
+        <small class="erro-campo" data-erro="senha"></small>
+      </div>
+    </div>
+    <div class="check">
+      <input id="u-ativo" name="ativo" type="checkbox" checked>
+      <label for="u-ativo">Acesso ativo</label>
+    </div>
+    <div class="rodape-dialog">
+      <button class="btn sec" type="button" id="btn-cancelar">Cancelar</button>
+      <button class="btn" type="submit" id="btn-salvar">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/usuarios.js"></script>
+</body>
+</html>

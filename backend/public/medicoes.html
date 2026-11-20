@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoFluxo - Medições</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<header class="topo" id="menu"></header>
+
+<main>
+  <div class="topo-lista">
+    <div>
+      <h1 class="titulo">Registros de medição</h1>
+      <p class="sub">Medições lançadas pelos responsáveis e alertas gerados automaticamente pelo sensor. Clique no título de uma coluna para ordenar.
+        O status compara a concentração com os limites da chaminé.</p>
+    </div>
+    <button class="btn" type="button" id="btn-nova">+ Nova medição</button>
+  </div>
+
+  <div class="barra">
+    <div>
+      <label for="f-busca">Buscar</label>
+      <input id="f-busca" type="search" maxlength="60" placeholder="Digite para buscar">
+    </div>
+    <div>
+      <label for="f-chamine">Chaminé</label>
+      <select id="f-chamine"></select>
+    </div>
+    <div>
+      <label for="f-poluente">Gás / poluente</label>
+      <select id="f-poluente"></select>
+    </div>
+    <div>
+      <label for="f-status">Status</label>
+      <select id="f-status"></select>
+    </div>
+    <div>
+      <label for="f-origem">Origem</label>
+      <select id="f-origem"></select>
+    </div>
+    <div>
+      <label for="f-de">De</label>
+      <input id="f-de" type="date">
+    </div>
+    <div>
+      <label for="f-ate">Até</label>
+      <input id="f-ate" type="date">
+    </div>
+    <div class="acoes">
+      <button class="btn sec" type="button" id="btn-limpar">Limpar filtros</button>
+    </div>
+  </div>
+
+  <div class="tabela-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="ordenavel" data-campo="dataHora">Data e hora<span class="seta"></span></th>
+          <th class="ordenavel" data-campo="chamine">Chaminé<span class="seta"></span></th>
+          <th class="ordenavel" data-campo="poluente">Gás / poluente<span class="seta"></span></th>
+          <th class="ordenavel" data-campo="concentracao">Concentração<span class="seta"></span></th>
+          <th class="ordenavel" data-campo="status">Status<span class="seta"></span></th>
+          <th class="ordenavel" data-campo="origem">Origem<span class="seta"></span></th>
+          <th class="ordenavel" data-campo="responsavel">Responsável<span class="seta"></span></th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="corpo"></tbody>
+    </table>
+  </div>
+
+  <div class="paginacao">
+    <span id="info-pagina"></span>
+    <div class="botoes">
+      <label for="f-limite">Por página</label>
+      <select id="f-limite">
+        <option>10</option><option>25</option><option>50</option>
+      </select>
+      <button class="btn sec mini" type="button" id="btn-anterior">« Anterior</button>
+      <span id="pagina-atual"></span>
+      <button class="btn sec mini" type="button" id="btn-proxima">Próxima »</button>
+    </div>
+  </div>
+</main>
+
+<dialog id="dlg-medicao" aria-label="Medição">
+  <form id="form-medicao" novalidate>
+    <h2 id="titulo-form">Nova medição</h2>
+    <div class="aviso-form" hidden></div>
+    <div class="linha-campos">
+      <div class="campo">
+        <label for="m-chamine">Chaminé *</label>
+        <select id="m-chamine" name="chamine"></select>
+        <small class="erro-campo" data-erro="chamine"></small>
+      </div>
+      <div class="campo">
+        <label for="m-poluente">Gás / poluente *</label>
+        <select id="m-poluente" name="poluente"></select>
+        <small class="erro-campo" data-erro="poluente"></small>
+      </div>
+    </div>
+    <div class="linha-campos">
+      <div class="campo">
+        <label for="m-conc">Concentração *</label>
+        <input id="m-conc" name="concentracao" inputmode="decimal" autocomplete="off">
+        <small class="erro-campo" data-erro="concentracao"></small>
+      </div>
+      <div class="campo">
+        <label for="m-unidade">Unidade *</label>
+        <select id="m-unidade" name="unidade"></select>
+        <small class="erro-campo" data-erro="unidade"></small>
+      </div>
+    </div>
+    <div class="campo">
+      <label for="m-data">Data e hora da medição *</label>
+      <input id="m-data" name="dataHora" type="datetime-local">
+      <small class="erro-campo" data-erro="dataHora"></small>
+    </div>
+    <div class="campo">
+      <label for="m-obs">Observação</label>
+      <textarea id="m-obs" name="observacao" maxlength="300"></textarea>
+      <small class="erro-campo" data-erro="observacao"></small>
+    </div>
+    <p class="dica" id="dica-responsavel"></p>
+    <div class="rodape-dialog">
+      <button class="btn sec" type="button" id="btn-cancelar">Cancelar</button>
+      <button class="btn" type="submit" id="btn-salvar">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/medicoes.js"></script>
+</body>
+</html>

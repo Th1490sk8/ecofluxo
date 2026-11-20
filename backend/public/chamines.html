@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoFluxo - Chaminés</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<header class="topo" id="menu"></header>
+
+<main>
+  <div class="topo-lista">
+    <div>
+      <h1 class="titulo">Chaminés (pontos de emissão)</h1>
+      <p class="sub">Cadastro das chaminés monitoradas. Os limites de atenção e crítico são usados para classificar as medições registradas.
+        Só o administrador cria, edita e exclui.</p>
+    </div>
+    <button class="btn" type="button" id="btn-nova" hidden>+ Nova chaminé</button>
+  </div>
+
+  <div class="barra">
+    <div>
+      <label for="filtro-busca">Buscar (nome, código ou local)</label>
+      <input id="filtro-busca" type="search" maxlength="60" placeholder="Digite para buscar">
+    </div>
+    <div>
+      <label for="filtro-ativa">Situação</label>
+      <select id="filtro-ativa">
+        <option value="">Todas</option>
+        <option value="true">Ativas</option>
+        <option value="false">Inativas</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="tabela-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="ordenavel" data-campo="codigo">Código<span class="seta"></span></th>
+          <th class="ordenavel" data-campo="nome">Nome<span class="seta"></span></th>
+          <th class="ordenavel" data-campo="localizacao">Localização<span class="seta"></span></th>
+          <th>Limites (atenção / crítico)</th>
+          <th class="ordenavel" data-campo="ativa">Situação<span class="seta"></span></th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="corpo"></tbody>
+    </table>
+  </div>
+</main>
+
+<dialog id="dlg-chamine" aria-label="Chaminé">
+  <form id="form-chamine" novalidate>
+    <h2 id="titulo-form">Nova chaminé</h2>
+    <div class="aviso-form" hidden></div>
+    <div class="linha-campos">
+      <div class="campo">
+        <label for="c-codigo">Código *</label>
+        <input id="c-codigo" name="codigo" maxlength="20" autocomplete="off">
+        <small class="erro-campo" data-erro="codigo"></small>
+      </div>
+      <div class="campo">
+        <label for="c-nome">Nome *</label>
+        <input id="c-nome" name="nome" maxlength="80" autocomplete="off">
+        <small class="erro-campo" data-erro="nome"></small>
+      </div>
+    </div>
+    <div class="campo">
+      <label for="c-local">Localização</label>
+      <input id="c-local" name="localizacao" maxlength="120" autocomplete="off">
+      <small class="erro-campo" data-erro="localizacao"></small>
+    </div>
+    <div class="campo">
+      <label for="c-desc">Descrição</label>
+      <textarea id="c-desc" name="descricao" maxlength="300"></textarea>
+      <small class="erro-campo" data-erro="descricao"></small>
+    </div>
+    <div class="linha-campos">
+      <div class="campo">
+        <label for="c-atencao">Limite de atenção</label>
+        <input id="c-atencao" name="limiteAtencao" inputmode="decimal" autocomplete="off">
+        <small class="erro-campo" data-erro="limiteAtencao"></small>
+      </div>
+      <div class="campo">
+        <label for="c-critico">Limite crítico</label>
+        <input id="c-critico" name="limiteCritico" inputmode="decimal" autocomplete="off">
+        <small class="erro-campo" data-erro="limiteCritico"></small>
+      </div>
+      <div class="campo">
+        <label for="c-unidade">Unidade dos limites</label>
+        <select id="c-unidade" name="unidadeLimite">
+          <option value="ppm">ppm</option>
+          <option value="mg/Nm3">mg/Nm³</option>
+          <option value="ADC">ADC (sensor do protótipo)</option>
+        </select>
+        <small class="erro-campo" data-erro="unidadeLimite"></small>
+      </div>
+    </div>
+    <div class="check">
+      <input id="c-ativa" name="ativa" type="checkbox" checked>
+      <label for="c-ativa">Chaminé ativa (recebe medições e leituras)</label>
+    </div>
+    <div class="rodape-dialog">
+      <button class="btn sec" type="button" id="btn-cancelar">Cancelar</button>
+      <button class="btn" type="submit" id="btn-salvar">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-chave" aria-label="Chave de API">
+  <div class="corpo">
+    <h2>Chave de API do dispositivo</h2>
+    <p class="sub" id="chave-descricao">Use esta chave no firmware do ESP32 desta chaminé (cabeçalho <code>x-api-key</code>).</p>
+    <div class="caixa-chave" id="chave-valor"></div>
+    <div class="rodape-dialog">
+      <button class="btn perigo" type="button" id="btn-nova-chave">Gerar nova chave</button>
+      <button class="btn sec" type="button" id="btn-copiar">Copiar</button>
+      <button class="btn" type="button" id="btn-fechar-chave">Fechar</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/chamines.js"></script>
+</body>
+</html>
