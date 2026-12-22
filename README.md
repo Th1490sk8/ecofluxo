@@ -1,16 +1,45 @@
-# EcoFluxo — Guia de Configuração
+# EcoFluxo
 
-Sistema de monitoramento de gases de chaminé: ESP32-S3 + DHT11 + MQ-135 → Node.js/Express → MongoDB Atlas → Dashboard web.
+Protótipo que monitora os gases de uma chaminé. Um ESP32 mede gás, temperatura e umidade, liga um exaustor quando o ar piora e envia as leituras para um site com painel, alertas e histórico.
 
-## 1. Criar o banco no MongoDB Atlas (gratuito)
+**Site:** [ecofluxo.onrender.com](https://ecofluxo.onrender.com) (exige login; a primeira abertura pode demorar)
 
-1. Crie uma conta em https://www.mongodb.com/cloud/atlas/register
-2. Crie um cluster gratuito (M0)
-3. Em **Database Access**, crie um usuário com senha
-4. Em **Network Access**, adicione `0.0.0.0/0` (permite qualquer IP — ok para projeto de estudo)
-5. Em **Database > Connect > Drivers**, copie a *connection string* (algo como `mongodb+srv://usuario:senha@cluster0.xxxxx.mongodb.net/...`)
+![Painel do EcoFluxo com status, temperatura, umidade, nível de gás e exaustor](docs/painel.png)
 
-## 2. Configurar o backend
+*Imagens feitas com dados de demonstração.*
+
+## O que ele faz
+
+- Lê os sensores e envia os dados a cada 10 segundos.
+- Classifica cada leitura como normal, atenção ou crítico, e acende o LED da cor certa.
+- Liga o exaustor sozinho a partir do nível de atenção.
+- Continua controlando LEDs e exaustor mesmo sem Wi-Fi.
+- Mostra gráficos no site e registra um alerta quando o status muda para atenção ou crítico.
+- Permite cadastrar chaminés e medições manuais, com busca, filtros e dois perfis de acesso (administrador e operador).
+
+![Lista de medições com filtros, status e origem](docs/medicoes.png)
+
+## Como funciona
+
+```mermaid
+flowchart LR
+    S[DHT11 e MQ-135] --> E[ESP32]
+    E --> L[LEDs e exaustor]
+    E -- HTTPS / JSON --> A[API Node.js + Express]
+    A --> M[(MongoDB)]
+    A --> P[Site com painel]
+```
+
+| Parte | Tecnologias |
+|---|---|
+| Dispositivo | ESP32, C++ (Arduino), DHT11, MQ-135 |
+| Servidor | Node.js, Express, Mongoose, JWT |
+| Banco de dados | MongoDB |
+| Site | HTML, CSS, JavaScript, Chart.js |
+
+## Rodar o site no computador
+
+Você precisa do Node.js 18 ou mais novo e de um banco MongoDB (o plano gratuito do Atlas serve).
 
 ```bash
 cd backend
@@ -18,74 +47,53 @@ npm install
 cp .env.example .env
 ```
 
-Edite o `.env` e cole sua connection string do Atlas em `MONGODB_URI`.
+Preencha o `.env`. As três últimas linhas não estão no arquivo de exemplo, então acrescente:
 
-Rode o servidor:
+```ini
+MONGODB_URI=sua_string_de_conexao
+PORT=3000
+JWT_SECRET=um_texto_longo_e_aleatorio
+ADMIN_EMAIL=seu_email
+ADMIN_SENHA=uma_senha_forte
+```
+
+Depois rode `npm start` e abra `http://localhost:3000`.
+
+## Montar o dispositivo
+
+| Peça | Ligação no ESP32 |
+|---|---|
+| DHT11 (dados) | GPIO 5 |
+| MQ-135 (A0) | GPIO 34, com o sensor alimentado em **3V3** |
+| LED verde | GPIO 25 |
+| LED amarelo | GPIO 27 |
+| LED vermelho | GPIO 33 |
+| Módulo relé (IN1), que aciona a ventoinha de 12 V | GPIO 26 |
+
+Use um resistor em cada LED. A ventoinha usa uma fonte de 12 V separada, com o GND ligado ao do ESP32. O motivo de cada escolha está explicado no começo de [`esp32/ecofluxo_esp32.ino`](esp32/ecofluxo_esp32.ino).
+
+1. Na Arduino IDE, instale as bibliotecas `DHT sensor library`, `Adafruit Unified Sensor` e `ArduinoJson`.
+2. Abra o arquivo `.ino` e preencha `WIFI_SSID`, `WIFI_PASSWORD` e `SERVER_URL`. Não publique o arquivo com a sua senha.
+3. Grave no ESP32 e acompanhe pelo Monitor Serial, em 115200.
+4. Com o sensor já aquecido, ajuste os limites `GAS_LIMITE_ATENCAO` e `GAS_LIMITE_CRITICO`.
+
+Para enviar a um servidor no seu computador, use `http://IP_DO_PC:3000/api/dados`, troque `WiFiClientSecure` por `WiFiClient` e apague a linha do `setInsecure()`.
+
+## Testes
+
+Precisam de um MongoDB só para testes, porque **apagam o banco ao começar**. São 66 testes da API e 54 verificações das telas.
+
 ```bash
-npm start
+cd backend
+MONGODB_URI_TESTE=mongodb://127.0.0.1:27017/ecofluxo_teste npm test
 ```
 
-Você verá: `Servidor EcoFluxo rodando na porta 3000` e `Conectado ao MongoDB Atlas com sucesso!`
+## Limitações
 
-Abra `http://localhost:3000` no navegador — é o dashboard.
+- O MQ-135 não separa um gás do outro. Os valores em ppm são estimativas para estudo e não servem para medição oficial.
+- O ESP32 não confere o certificado do servidor (`setInsecure()`), o que é aceitável só em protótipo.
 
-## 3. Descobrir o IP do seu computador (para o ESP32 achar o servidor)
+## Mais detalhes
 
-- Windows: `ipconfig` → procure "Endereço IPv4" (ex: 192.168.1.100)
-- O ESP32 e o computador precisam estar na **mesma rede WiFi**
-
-## 4. Configurar o código do ESP32-S3
-
-No arquivo `esp32/ecofluxo_esp32.ino`, edite:
-```cpp
-const char* WIFI_SSID     = "NOME_DA_SUA_REDE";
-const char* WIFI_PASSWORD = "SENHA_DA_SUA_REDE";
-const char* SERVER_URL    = "http://192.168.1.100:3000/api/dados"; // seu IP aqui
-```
-
-### Bibliotecas necessárias (Gerenciador de Bibliotecas do Arduino IDE)
-- `DHT sensor library` (Adafruit)
-- `Adafruit Unified Sensor`
-- `ArduinoJson` (por Benoit Blanchon)
-
-Essas já vêm nativas na plataforma ESP32: `WiFi.h`, `HTTPClient.h`.
-
-## 5. Calibrar os limites
-
-No `.ino`, ajuste conforme os testes reais com fumaça/calor controlados:
-```cpp
-#define GAS_LIMITE_ATENCAO   1500
-#define GAS_LIMITE_CRITICO   2800
-#define TEMP_LIMITE_ATENCAO  40.0
-#define TEMP_LIMITE_CRITICO  55.0
-```
-
-## 6. Deixar o site acessível de qualquer lugar (opcional, recomendado para apresentação)
-
-Rodando só no seu PC, o dashboard e o ESP32 só funcionam na mesma rede local.
-Para apresentar o projeto (ex: banca do Projeto Integrador) sem depender da sua rede:
-
-1. Envie o repositório para o GitHub. Antes, confirme que ele não contém senhas ou chaves reais. A senha do Wi-Fi está configurada no `.ino`; prefira um repositório privado. Se essa senha já foi publicada, troque-a.
-2. Crie uma conta em https://render.com e conecte sua conta do GitHub.
-3. No Render, escolha **New > Web Service** e selecione o repositório.
-4. Configure o serviço:
-	- **Root Directory:** `backend`
-	- **Runtime:** `Node`
-	- **Build Command:** `npm ci`
-	- **Start Command:** `npm start`
-5. Em **Environment**, crie `MONGODB_URI` com a string de conexão do MongoDB Atlas. Não configure `PORT`; o Render fornece esse valor automaticamente.
-6. Crie o serviço e aguarde o deploy. A URL pública abrirá o dashboard, e a API estará no mesmo domínio em `/api/dados`.
-7. Troque o `SERVER_URL` no `.ino` pela URL pública com HTTPS e `/api/dados` (ex: `https://ecofluxo.onrender.com/api/dados`) e grave o firmware no ESP32.
-
-Assim o site fica acessível de qualquer navegador, e o ESP32 pode enviar dados de qualquer rede com internet.
-
-No MongoDB Atlas, a lista de acesso à rede também precisa permitir conexões do Render. Para um projeto de estudo, `0.0.0.0/0` permite a conexão, mas deixa o banco acessível a partir de qualquer IP; use um usuário de banco com senha forte e permissões limitadas.
-
-## Endpoints da API
-
-| Método | Rota | Descrição |
-|---|---|---|
-| POST | /api/dados | Recebe uma leitura do ESP32 |
-| GET | /api/dados?limite=30 | Retorna as últimas N leituras |
-| GET | /api/dados/ultimo | Retorna a leitura mais recente |
-| GET | /api/dados/estatisticas | Contagem de leituras por status |
+- [Servidor: API, permissões, segurança e publicação no Render](backend/README.md)
+- [Modelo de dados](backend/docs/modelo-de-dados.md)
